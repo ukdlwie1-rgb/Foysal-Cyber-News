@@ -7,7 +7,6 @@ import xml.etree.ElementTree as ET
 
 FEEDS = [
     ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews"),
-    ("BleepingComputer", "https://www.bleepingcomputer.com/feed/"),
     ("CISA", "https://www.cisa.gov/cybersecurity-advisories/all.xml"),
     ("Microsoft Security", "https://www.microsoft.com/en-us/security/blog/feed/"),
     ("Google Security", "https://blog.google/security/rss/"),
