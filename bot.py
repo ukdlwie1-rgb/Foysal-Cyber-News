@@ -43,7 +43,9 @@ MS_STRICT_CVE_RE = re.compile(
     r"(?!.*\b(year\s+in\s+review|retrospective|monthly\s+recap|low\s+severity|moderate\s+severity|informational)\b)"
     r"(?:"
     r"\b(zero-day|0-day|actively\s+exploited|exploited\s+in\s+the\s+wild|out-of-band|emergency\s+patch)\b"
-    r"|\b(critical|cvss\s*(?:9\.\d|10\.0))\b.{0,80}\b(rce|remote\s+code\s+execution|authentication\s+bypass|privilege\s+escalation|cve-\d{4}-\d+)\b"
+    r"|\bcritical\b.{0,100}\b(vulnerabilit(?:y|ies)|rce|remote\s+code\s+execution|authentication\s+bypass|privilege\s+escalation|cve-\d{4}-\d+)\b"
+    r"|\bcvss\s*(?:9\.\d|10\.0)\b"
+    r"|\bcve-\d{4}-\d+\b"
     r")"
 )
 
