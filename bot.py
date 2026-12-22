@@ -4,9 +4,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 FEEDS = [
-    "https://feeds.feedburner.com/TheHackersNews",
-    "https://www.bleepingcomputer.com/feed/",
-    "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+    ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews"),
+    ("BleepingComputer", "https://www.bleepingcomputer.com/feed/"),
+    ("CISA", "https://www.cisa.gov/cybersecurity-advisories/all.xml"),
 ]
 
 SEEN_FILE = "seen.json"
@@ -51,16 +51,16 @@ def main():
     seen = load_seen()
     new_count = 0
 
-    for feed_url in FEEDS:
+    for source_name, feed_url in FEEDS:
         try:
             for title, link in fetch_items(feed_url)[:5]:
                 if link not in seen:
-                    msg = f"🚨 Cyber Alert\n\n{title}\n{link}"
+                    msg = f"🚨 [{source_name}] Cyber Alert\n\n{title}\n{link}"
                     send_tg(msg[:4000])
                     seen.add(link)
                     new_count += 1
         except Exception as e:
-            print(f"Feed error {feed_url}: {e}")
+            print(f"Feed error ({source_name}) {feed_url}: {e}")
 
     if new_count > 0:
         save_seen(seen)
