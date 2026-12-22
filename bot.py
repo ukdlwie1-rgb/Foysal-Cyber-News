@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -12,6 +13,16 @@ FEEDS = [
 SEEN_FILE = "seen.json"
 TOKEN = os.environ["TG_BOT_TOKEN"]
 CHAT_ID = os.environ["TG_CHAT_ID"]
+
+# Critical CVE বা Ransomware ধরার প্যাটার্ন
+CRITICAL_CVE_RE = re.compile(
+    r"\b(critical\s+cve-\d{4}-\d+|cve-\d{4}-\d+.*critical|critical\s+vulnerability|actively\s+exploited|zero-day|0-day)\b",
+    re.IGNORECASE,
+)
+RANSOMWARE_RE = re.compile(
+    r"\b(ransomware|encryptor|extortion\s+group|lockbit|blackcat|alphv|play\s+ransomware)\b",
+    re.IGNORECASE,
+)
 
 def load_seen():
     if not os.path.exists(SEEN_FILE):
@@ -43,26 +54,45 @@ def fetch_items(url):
     for item in root.findall(".//item"):
         title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
+        desc = (item.findtext("description") or "").strip()
         if title and link:
-            items.append((title, link))
+            items.append((title, link, desc))
     return items
+
+def classify_alert(title, desc):
+    haystack = f"{title} {desc}"
+    tags = []
+    if CRITICAL_CVE_RE.search(haystack):
+        tags.append("CRITICAL CVE")
+    if RANSOMWARE_RE.search(haystack):
+        tags.append("RANSOMWARE")
+    return tags
 
 def main():
     seen = load_seen()
-    new_count = 0
+    changed = False
 
     for source_name, feed_url in FEEDS:
         try:
-            for title, link in fetch_items(feed_url)[:5]:
-                if link not in seen:
-                    msg = f"🚨 [{source_name}] Cyber Alert\n\n{title}\n{link}"
-                    send_tg(msg[:4000])
-                    seen.add(link)
-                    new_count += 1
+            for title, link, desc in fetch_items(feed_url)[:15]:
+                if link in seen:
+                    continue
+
+                # এই লিংকটা চেক করা হয়ে গেছে হিসেবে মার্ক করি, যাতে পরের রানে অপ্রয়োজনীয় আইটেম বারবার স্ক্যান না হয়
+                seen.add(link)
+                changed = True
+
+                tags = classify_alert(title, desc)
+                if not tags:
+                    continue
+
+                tag_str = " | ".join(tags)
+                msg = f"🚨 [{source_name}] [{tag_str}]\n\n{title}\n{link}"
+                send_tg(msg[:4000])
         except Exception as e:
             print(f"Feed error ({source_name}) {feed_url}: {e}")
 
-    if new_count > 0:
+    if changed:
         save_seen(seen)
 
 if __name__ == "__main__":
