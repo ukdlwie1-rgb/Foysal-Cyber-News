@@ -53,7 +53,7 @@ def main():
 
     for feed_url in FEEDS:
         try:
-            for title, link in fetch_items(feed_url)[:10]:
+            for title, link in fetch_items(feed_url)[:5]:
                 if link not in seen:
                     msg = f"🚨 Cyber Alert\n\n{title}\n{link}"
                     send_tg(msg[:4000])
