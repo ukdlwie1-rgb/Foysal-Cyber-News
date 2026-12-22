@@ -103,9 +103,15 @@ def fetch_items(url):
         "Accept-Language": "en-US,en;q=0.9",
         "Connection": "keep-alive",
     }
+    if "bleepingcomputer.com" in url:
+        headers["Referer"] = "https://www.bleepingcomputer.com/"
+
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=25) as resp:
         xml_data = resp.read()
+
+    root = ET.fromstring(xml_data)
+    items = []
 
     for item in root.findall(".//item"):
         title = strip_html(item.findtext("title"))
@@ -116,9 +122,13 @@ def fetch_items(url):
 
     if not items:
         ns = {"atom": "http://www.w3.org/2005/Atom"}
-        for entry in root.findall(".//atom:entry", ns) or root.findall(".//{http://www.w3.org/2005/Atom}entry"):
+        for entry in root.findall(".//atom:entry", ns) or root.findall(
+            ".//{http://www.w3.org/2005/Atom}entry"
+        ):
             title_el = entry.find("{http://www.w3.org/2005/Atom}title")
-            summary_el = entry.find("{http://www.w3.org/2005/Atom}summary") or entry.find("{http://www.w3.org/2005/Atom}content")
+            summary_el = entry.find("{http://www.w3.org/2005/Atom}summary") or entry.find(
+                "{http://www.w3.org/2005/Atom}content"
+            )
             link_el = entry.find("{http://www.w3.org/2005/Atom}link")
             title = strip_html(title_el.text if title_el is not None else "")
             desc = strip_html(summary_el.text if summary_el is not None else "")
