@@ -93,11 +93,19 @@ def strip_html(text):
     return re.sub(r"\s+", " ", html.unescape(clean)).strip()
 
 def fetch_items(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/rss+xml, application/xml, text/xml, */*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Connection": "keep-alive",
+    }
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=25) as resp:
         xml_data = resp.read()
-    root = ET.fromstring(xml_data)
-    items = []
 
     for item in root.findall(".//item"):
         title = strip_html(item.findtext("title"))
